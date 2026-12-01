@@ -233,7 +233,8 @@ footer.footer {
 // Margin TOC: section links and repo action links share one spacing (font size is set by
 // $toc-font-size above). 5% above Quarto's defaults of line-height 1.1rem, padding .2rem.
 .sidebar nav[role="doc-toc"] > ul li a,
-.sidebar .toc-actions ul li a {
+.sidebar .toc-actions ul li a,
+.nav-footer .toc-actions ul li a {
   line-height: 1.1rem * 1.05;
   padding-top: .2rem * 1.05;
   padding-bottom: .2rem * 1.05;
