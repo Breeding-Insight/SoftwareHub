@@ -41,8 +41,9 @@ from pathlib import Path
 
 ORG = "Breeding-Insight"
 
-# repo -> (software page slug, logo asset). The slug doubles as the news
-# filename prefix and the link back into the software catalog.
+# repo -> (software page slug, logo asset[, display name]). The slug doubles as the
+# news filename prefix and the link back into the software catalog. Give a display
+# name when the repository name isn't the tool's name (MATS).
 PACKAGES = {
     "BIGr": ("bigr", "software-bigr.png"),
     "BIGapp": ("bigapp", "software-bigapp.png"),
@@ -51,6 +52,7 @@ PACKAGES = {
     "AlloMate": ("allomate", "software-allomate.png"),
     "Qploidy2": ("qploidy2", "software-qploidy2.png"),
     "deltabreedquery": ("deltabreedquery", "software-deltabreedquery.png"),
+    "Morphometric-Analysis-Toolbox-for-Segmentation": ("mats", "software-mats.svg", "MATS"),
 }
 
 # Tools released from several repositories in step: name -> (software page slug,
@@ -338,7 +340,8 @@ def main():
     written = 0
     skipped = []
     release_cache = {}
-    for repo, (slug, logo) in PACKAGES.items():
+    for repo, (slug, logo, *display) in PACKAGES.items():
+        name = display[0] if display else repo
         try:
             releases = fetch_releases(repo)
             release_cache[repo] = releases
@@ -355,7 +358,7 @@ def main():
         published = published_releases(releases)
         for release in published:
             version = normalize_version(release["tag_name"])
-            write_entry(repo, slug, logo, version, [(None, release, release_notes(release, news_sections))])
+            write_entry(name, slug, logo, version, [(None, release, release_notes(release, news_sections))])
         written += len(published)
 
         notes = []

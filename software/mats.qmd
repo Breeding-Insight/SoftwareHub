@@ -1,0 +1,81 @@
+---
+title: "MATS"
+description: "Leaf morphometrics from calibrated images using RF-DETR and Otsu or BiRefNet segmentation."
+domain: Phenomics
+status: released
+version: "1.0.0"
+version-date: 2026-10-12
+version-url: https://github.com/Breeding-Insight/Morphometric-Analysis-Toolbox-for-Segmentation/releases/tag/v1.0.0
+form: Python package
+tasks: [Image processing, Phenotypic analysis]
+tags: [Leaf morphometrics, Segmentation, Deep learning]
+links:
+  docs: https://github.com/Breeding-Insight/Morphometric-Analysis-Toolbox-for-Segmentation/blob/main/README.md
+  source: https://github.com/Breeding-Insight/Morphometric-Analysis-Toolbox-for-Segmentation
+  releases: https://github.com/Breeding-Insight/Morphometric-Analysis-Toolbox-for-Segmentation/releases
+identifiers:
+  rrid: SCR_029047
+# Mark from the MATS repository (src/mats/app/assets/mats_mark_circles_color.svg).
+image: ../assets/software/logos/software-mats.svg
+image-alt: "MATS logo: a leaf inside a box with a calibration marker at each corner."
+image-shape: square
+---
+
+::: {.software-header}
+::: {}
+Morphometric Analysis Toolbox for Segmentation (MATS) addresses current bottlenecks in germplasm phenotyping by recovering the orthogonal projection and dimensional calibration characteristic of flatbed scanners from smartphone images. MATS detects four fiducial markers with RF-DETR, corrects perspective, segments the leaf with Otsu thresholding by default or optional BiRefNet, and writes measurements to a CSV.
+
+{{< tool-tags >}}
+:::
+<img class="software-logo" src="../assets/software/logos/software-mats.svg" alt="MATS logo">
+:::
+
+## Start here
+
+MATS requires Python 3.10–3.13 and [Git LFS](https://git-lfs.com). Install Git LFS before cloning, then install MATS into a virtual environment:
+
+```bash
+git lfs install
+git clone https://github.com/Breeding-Insight/Morphometric-Analysis-Toolbox-for-Segmentation.git
+cd Morphometric-Analysis-Toolbox-for-Segmentation
+python3.13 -m venv .venv                 # Windows: py -3.13 -m venv .venv
+source .venv/bin/activate                # Windows: .venv\Scripts\Activate.ps1
+python -m pip install -e ".[app]"
+mats doctor
+```
+
+### Use the app {.start-option data-step="1"}
+
+MATS comes with a point-and-click user interface. To open it, run:
+
+```bash
+mats app
+```
+
+### Use the command line {.start-option data-step="2"}
+
+```bash
+mats run -i ./images -o ./out -r results.csv --sheet-dimensions 12x12in
+```
+
+::: {.start-links}
+[<i class="bi bi-github" aria-hidden="true"></i> Source code](https://github.com/Breeding-Insight/Morphometric-Analysis-Toolbox-for-Segmentation){.btn-bi-primary}
+[<i class="bi bi-book" aria-hidden="true"></i> Documentation](https://github.com/Breeding-Insight/Morphometric-Analysis-Toolbox-for-Segmentation/blob/main/README.md){.btn-bi-secondary}
+[<i class="bi bi-journal-text" aria-hidden="true"></i> Installation guide](https://github.com/Breeding-Insight/Morphometric-Analysis-Toolbox-for-Segmentation/blob/main/docs/install.md){.btn-bi-secondary}
+[<i class="bi bi-tag" aria-hidden="true"></i> Releases](https://github.com/Breeding-Insight/Morphometric-Analysis-Toolbox-for-Segmentation/releases){.btn-bi-secondary}
+:::
+
+## Good fit for
+
+- Measuring leaf area, length, and width from smartphone photos
+- Printing calibration templates with the Template Creator
+- Batch measurement on a compute cluster through Open OnDemand
+
+## Related learning
+
+- [Installation guide](https://github.com/Breeding-Insight/Morphometric-Analysis-Toolbox-for-Segmentation/blob/main/docs/install.md)
+- [Using the app](https://github.com/Breeding-Insight/Morphometric-Analysis-Toolbox-for-Segmentation/blob/main/docs/gui.md)
+- [Printing templates](https://github.com/Breeding-Insight/Morphometric-Analysis-Toolbox-for-Segmentation/blob/main/docs/templates.md)
+- [Command-line reference](https://github.com/Breeding-Insight/Morphometric-Analysis-Toolbox-for-Segmentation/blob/main/docs/cli.md)
+- [Running on a compute cluster](https://github.com/Breeding-Insight/Morphometric-Analysis-Toolbox-for-Segmentation/blob/main/docs/hpc.md)
+- [FAQ](https://github.com/Breeding-Insight/Morphometric-Analysis-Toolbox-for-Segmentation/blob/main/docs/faq.md)
