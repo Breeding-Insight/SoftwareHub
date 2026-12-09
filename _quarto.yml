@@ -95,6 +95,12 @@ website:
   repo-url: https://github.com/Breeding-Insight/SoftwareHub
   repo-actions: [edit, issue]
 
+# Light only. Without this, Quarto 1.9 also links "dark" copies of the theme and code
+# colors but never switches them off, so code blocks got dark-theme token colors (lime,
+# cyan) on a light background and failed WCAG AA contrast.
+brand:
+  light: _brand.yml
+
 format:
   html:
     theme: [cosmo, styles.scss]
