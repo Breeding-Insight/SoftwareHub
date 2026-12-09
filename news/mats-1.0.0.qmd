@@ -1,0 +1,13 @@
+---
+title: "MATS 1.0.0"
+date: 2026-10-12
+description: "Measure leaf area, length, and width in real-world units from photos of a printed calibration template, using RF-DETR marker detection, perspective correction, and Otsu (default..."
+categories: [MATS]
+image: ../assets/software/logos/software-mats.svg
+image-alt: "MATS logo"
+toc: false
+---
+
+Measure leaf area, length, and width in real-world units from photos of a printed calibration template, using RF-DETR marker detection, perspective correction, and Otsu (default) or optional BiRefNet segmentation.
+
+[Release on GitHub](https://github.com/Breeding-Insight/Morphometric-Analysis-Toolbox-for-Segmentation/releases/tag/v1.0.0) · [About MATS](../software/mats.qmd)
