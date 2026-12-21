@@ -3,9 +3,9 @@ title: "DeltaBreed"
 description: "Open-source breeding data management software for specialty crop and animal breeders."
 domain: Data Management
 status: released
-version: "1.5.0"
-version-date: 2026-10-02
-version-url: https://github.com/Breeding-Insight/bi-web/releases/tag/v1.5.0
+version: "1.5.1"
+version-date: 2026-12-15
+version-url: https://github.com/Breeding-Insight/bi-web/releases/tag/v1.5.1
 # DeltaBreed is released through its application repositories, not the DeltaBreed repo.
 release-repo: bi-web
 form: Web app

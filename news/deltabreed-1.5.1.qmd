@@ -1,0 +1,35 @@
+---
+title: "DeltaBreed 1.5.1"
+date: 2026-12-15
+description: "BI-3168: Disallow custom BrAPI server URLs and always use the configured BrAPI server @humsika (#512)"
+categories: [DeltaBreed]
+image: ../assets/software/logos/software-deltabreed-icon.svg
+image-alt: "DeltaBreed logo"
+toc: false
+---
+
+## Web app
+
+### Changes
+
+### Hotfixes
+
+- BI-3168: Disallow custom BrAPI server URLs and always use the configured BrAPI server @humsika (#512)
+
+[Web app release on GitHub](https://github.com/Breeding-Insight/bi-web/releases/tag/v1.5.1)
+
+## API
+
+### Changes
+
+### Features
+
+- [BI-3171] - Change GET /users and GET /users/{userId} to require system admin role @HMS17 (#587)
+
+### Hotfixes
+
+- BI-3168: Disallow custom BrAPI server URLs and always use the configured BrAPI server @humsika (#586)
+
+[API release on GitHub](https://github.com/Breeding-Insight/bi-api/releases/tag/v1.5.1)
+
+[About DeltaBreed](../software/deltabreed.qmd)
