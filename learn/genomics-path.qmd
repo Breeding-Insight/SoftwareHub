@@ -2,7 +2,7 @@
 title: "Choose a genomic analysis path"
 author: "Alexander M. Sandercock"
 date: 2026-07-13
-date-modified: 2026-07-14
+date-modified: 2026-12-22
 description: "Start with your breeding question and choose a path through genotype preparation, genomic analysis, pedigree or ancestry assessment, and mating decisions."
 categories:
   - Getting Started
@@ -32,53 +32,38 @@ keywords:
   - mate allocation
 ---
 
-You do not need to choose software before you understand the breeding question. Start with the decision you want to make, then check whether you have the data needed to support it.
-
 ::: {.bi-callout}
-The useful question is not **“Which package should I use?”** It is **“What do I need to learn or decide, and what information do I already have?”**
+Start with **the breeding question you want to answer and the files you already have**, then pick the tool that fits.
 :::
 
-This guide connects six Breeding Insight tools. You may use one tool for a bounded task or move through several as genotype data become breeding decisions. Not every program needs every step.
+This guide maps six Breeding Insight tools to the tasks they handle. You can use one tool for a single step or move through several as you go from raw marker counts to crossing decisions.
 
-## Start with the decision
+## 1. Define the immediate question and check your inputs
 
-Before opening an application or writing R code, state the immediate question in one sentence. For example:
+Before opening an app or writing an R script, pin down what you are trying to figure out right now. Common starting points include checking whether genotype files are ready for analysis, confirming sample ploidy or copy number, exploring population structure, mapping marker-trait associations, predicting breeding values, validating a pedigree or assigning parents, and planning crosses that balance genetic gain with relatedness.
 
-- Are these genotype data ready for analysis?
-- What is the ploidy or large-scale copy number of each sample?
-- Are the samples genetically structured?
-- Which markers are associated with a measured trait?
-- How well can these data predict performance in the intended selection candidates?
-- Does the recorded pedigree agree with the marker data?
-- Which candidate parents balance expected gain and relatedness?
+Once you know the question, verify that your files match what it requires:
 
-Each question requires different inputs and produces a different kind of evidence. A principal component analysis cannot validate a recorded parent, and a parentage result does not provide the breeding values needed to optimize crosses.
+- Do you have a processed MADC file, a read-count VCF, a genotype-called VCF, or another marker matrix?
+- Do sample IDs match cleanly across your genotype, phenotype, pedigree, and candidate files?
+- Do you know the expected ploidy, and are you confident every sample shares it?
+- Do you have chromosome and position coordinates if your analysis (such as GWAS or Qploidy2) requires them?
+- Do you have measured phenotypes, estimated breeding values (EBVs), or a pedigree and candidate-parent list if the downstream tool needs them?
 
-## Check what you have
+If one of those pieces is missing or unverified, start with data preparation or quality checks first.
 
-Use the following checklist before choosing a path.
+## 2. Map your question to a tool
 
-1. **Genotype evidence:** Do you have read counts, a genotype-called VCF, another marker matrix, or only raw sequence files?
-2. **Sample identity:** Do sample IDs match across genotype, phenotype, pedigree, and candidate files?
-3. **Ploidy:** Is the expected ploidy known, and is it plausible for every sample?
-4. **Genome information:** Do markers have chromosome and position information when the analysis requires it?
-5. **Phenotypes:** Do you have a measured trait for association analysis, prediction, or estimated breeding values from a suitable evaluation?
-6. **Relationships:** Do you have a pedigree, candidate-parent pool, reference populations, or other relationship information required by the question?
-
-If one of these is missing, the next step may be data preparation rather than analysis.
-
-## Follow the path that matches the question
-
-The diagram is a decision map, not a required sequence. Some projects enter at pedigree assessment or mate allocation because their genotype processing and genetic evaluation are already complete.
+You can enter this workflow at whatever point matches your current data. For example, if you already have clean genotypes and EBVs, you can jump straight to pedigree checks or mate allocation.
 
 ::: {.madc-workflow-figure}
 ```{mermaid}
-%%| fig-alt: "A breeding question leads to checks of available inputs and ploidy. Genotype preparation can use BIGr or BIGapp, ploidy and copy-number assessment can use Qploidy2, genomic analysis can use BIGr or BIGapp, pedigree and ancestry assessment can use BIGpopA or Familia, and candidates with pedigree and breeding values can continue to mate allocation with AlloMate."
-%%| fig-cap: "Choose tools from the question and required inputs, not from package names alone."
+%%| fig-alt: "A breeding question leads to checks of available inputs and ploidy. Genotype preparation can use BIGr or BIGapp, ploidy and copy-number assessment can use Qploidy2, structure, GWAS, or genomic prediction can use BIGapp, pedigree and ancestry assessment can use BIGpopA or Familia, and candidates with pedigree and breeding values can continue to mate allocation with AlloMate."
+%%| fig-cap: "Breeding Insight tools organized by analytical question and available inputs."
 %%{init: {"flowchart": {"rankSpacing": 34, "nodeSpacing": 46, "curve": "basis"}}}%%
 flowchart TB
   accTitle: Breeding Insight genomic analysis decision path
-  accDescr: A breeding question leads to checks of available inputs and ploidy. Genotype preparation can use BIGr or BIGapp, ploidy and copy-number assessment can use Qploidy2, genomic analysis can use BIGr or BIGapp, pedigree and ancestry assessment can use BIGpopA or Familia, and candidates with pedigree and breeding values can continue to mate allocation with AlloMate.
+  accDescr: A breeding question leads to checks of available inputs and ploidy. Genotype preparation can use BIGr or BIGapp, ploidy and copy-number assessment can use Qploidy2, structure, GWAS, or genomic prediction can use BIGapp, pedigree and ancestry assessment can use BIGpopA or Familia, and candidates with pedigree and breeding values can continue to mate allocation with AlloMate.
 
   A([Breeding question]) --> B{{Check inputs,<br/>IDs, and ploidy}}
   B --> C[/Prepare and inspect<br/>genotype data/]
@@ -89,7 +74,7 @@ flowchart TB
   F --> G
   G --> H[/Structure, GWAS, or<br/>genomic prediction/]
   G --> I[/Pedigree, parentage,<br/>or ancestry/]
-  H --> J([BIGr or BIGapp])
+  H --> J([BIGapp])
   I --> K([BIGpopA or Familia])
   J --> L{{Candidates, pedigree,<br/>and breeding values ready?}}
   K --> L
@@ -108,128 +93,103 @@ flowchart TB
 ```
 :::
 
-## Choose the immediate task
-
 ::: {.concept-decision-grid}
 ::: {.concept-decision}
-#### Prepare or inspect marker data
+#### Prepare and inspect genotype data
 
-Start with [BIGr](../software/bigr.qmd) when you want a scripted R workflow that can be saved, reviewed, and adapted. Start with [BIGapp](../software/bigapp.qmd) when the supported analysis is available through its graphical interface and you prefer to work without command-line inputs.
+Use [BIGr](../software/bigr.qmd) when you want a scripted R workflow for MADC conversion, quality summaries, plotting, dosage-to-VCF conversion, and VCF filtering. Use [BIGapp](../software/bigapp.qmd) if you prefer to run dosage calling and VCF filtering through a graphical interface.
 :::
 
 ::: {.concept-decision}
 #### Estimate ploidy or copy number
 
-Use [Qploidy2](../software/qploidy2.qmd) when the question concerns individual ploidy, aneuploidy, or large-scale copy-number variation. Its workflow uses marker information such as allele ratios and depth or intensity across the genome.
+Use [Qploidy2](../software/qploidy2.qmd) when you need to check individual ploidy, aneuploidy, or large-scale copy-number variation from allele ratios and depth or intensity data across chromosomes.
 :::
 
 ::: {.concept-decision}
-#### Explore structure or map a trait
+#### Population structure, GWAS, and genomic prediction
 
-Use [BIGr](../software/bigr.qmd) for a scripted workflow or [BIGapp](../software/bigapp.qmd) for its graphical PCA, DAPC, GWASpoly, and genomic-prediction workflows. Phenotypes and marker positions are needed only for analyses that use them, but genotype quality and sample identity matter throughout.
+Use [BIGapp](../software/bigapp.qmd) for interactive PCA, DAPC, `GWASpoly` association mapping, and genomic prediction in diploid and polyploid populations. For quick MADC-level quality plots and PCA in R before moving into downstream analyses, `BIGr` also includes `madc_summary()` and `madc_plot()`.
 :::
 
 ::: {.concept-decision}
-#### Check pedigrees or assign parents
+#### Validate pedigrees or assign parentage
 
-Use [BIGpopA](../software/bigpopa.qmd) when you want an R workflow for pedigree quality control, marker-based parentage assignment, or breed or line composition. Use [Familia](../software/familia.qmd) when you want a graphical interface to BIGpopA workflows and ancestry analyses.
+Use [BIGpopA](../software/bigpopa.qmd) for scripted R workflows covering pedigree cleaning, Mendelian error checks, parentage assignment, and supervised breed or line composition. Use [Familia](../software/familia.qmd) to run those same analyses in a graphical Shiny interface.
 :::
 
 ::: {.concept-decision}
-#### Assess ancestry
+#### Assess population ancestry
 
-Use [Familia](../software/familia.qmd) for interactive supervised breed or line composition and unsupervised ancestry inference. Use [BIGpopA](../software/bigpopa.qmd) when the supervised composition workflow needs to be run and recorded in R.
+Use [Familia](../software/familia.qmd) when you want interactive supervised breed or line composition along with unsupervised ancestry inference. Use [BIGpopA](../software/bigpopa.qmd) if you want to script supervised composition analysis directly in R.
 :::
 
 ::: {.concept-decision}
-#### Choose contributions and crosses
+#### Plan contributions and crosses
 
-Use [AlloMate](../software/allomate.qmd) after the candidate list, pedigree, and estimated breeding values are ready. It combines pedigree-based kinship, trait weights, contribution constraints, and mating rules to support selection and crossing decisions.
+Use [AlloMate](../software/allomate.qmd) once your candidate list, pedigree, and estimated breeding values are ready. It combines pedigree kinship, trait weights, contribution limits, and mating constraints to generate crossing plans.
 :::
 :::
 
-## Compare the starting points
+Notice that four of these tools come in R-package and Shiny-app pairs. `BIGr` provides core R functions for genotype processing, QC, and summaries, while `BIGapp` builds a graphical interface on top of `BIGr` and adds PCA, DAPC, `GWASpoly`, and genomic prediction. In the same way, `BIGpopA` provides the underlying R functions for pedigree checks, parentage assignment, and supervised composition, while `Familia` wraps those workflows in a Shiny app and adds unsupervised ancestry inference.
 
-::: {.table-responsive}
-| Immediate question | Have ready | Start with | What it contributes |
-|---|---|---|---|
-| How do I process or inspect genotype data? | Read counts, VCF, or another supported genotype input; sample IDs; expected ploidy | [BIGr](../software/bigr.qmd) or [BIGapp](../software/bigapp.qmd) | Scripted or graphical genotype processing, quality summaries, and supported downstream analyses |
-| Are ploidy or large chromosome-scale changes uncertain? | Genotyping-platform allele ratios plus depth or intensity and marker positions appropriate for the workflow | [Qploidy2](../software/qploidy2.qmd) | Ploidy, aneuploidy, and large-scale copy-number estimates |
-| Are samples structured, associated with a trait, or useful for prediction? | Quality-controlled genotypes; phenotypes and marker positions when required | [BIGr](../software/bigr.qmd) or [BIGapp](../software/bigapp.qmd) | Population summaries, trait-association evidence, or validated genomic predictions supported by the selected workflow |
-| Does the pedigree agree with marker data, or who are the likely parents? | Pedigree or candidate-parent pool plus compatible SNP genotypes | [BIGpopA](../software/bigpopa.qmd) or [Familia](../software/familia.qmd) | Pedigree checks, parentage assignments, and related diagnostics |
-| What is the genomic ancestry or breed or line composition? | Target genotypes and, for supervised analysis, suitable reference populations | [BIGpopA](../software/bigpopa.qmd) or [Familia](../software/familia.qmd) | Supervised composition estimates or, in Familia, unsupervised ancestry inference |
-| Which candidates should contribute, and how should they be mated? | Candidate IDs, pedigree, required candidate metadata, and estimated breeding values | [AlloMate](../software/allomate.qmd) | Kinship summaries, weighted selection information, contribution results, and mating plans |
-:::
+## 3. Three example routes
 
-The two paired choices are mainly about how you want to work and which analysis is required:
+### Route 1: Explore diversity and map a trait without coding
 
-- **BIGr and BIGapp:** BIGr exposes R functions for scripted and adaptable workflows. BIGapp exposes supported genomic analyses through a graphical Shiny interface and uses BIGr within its software ecosystem.
-- **BIGpopA and Familia:** BIGpopA provides the underlying R analyses for pedigree, parentage, and supervised composition tasks. Familia provides an interactive interface to those workflows and adds unsupervised ancestry analysis.
+Suppose you already have a genotype-called VCF, sample metadata, phenotypes, and SNP positions, and you want to run QC, check population structure, and map trait associations in a browser interface.
 
-## Three example routes
-
-### Route 1: Explore diversity and map a measured trait
-
-Suppose you have a genotype-called VCF, sample metadata, a phenotype, and SNP positions. You want to inspect data quality, explore structure, and test marker-trait associations without writing R code.
-
-1. Install and run **BIGapp locally**. The public demo is for viewing the interface; use a local installation for the workshop and your own analysis.
-2. Confirm sample IDs and ploidy, then inspect and filter the genotype data.
-3. Run PCA and use the structure results to inform the GWAS model.
-4. Run GWASpoly and interpret the Manhattan, QQ, and linkage-disequilibrium results together.
+1. Install and run **BIGapp** locally (the public web demo is meant for quick previews with small test files).
+2. Confirm sample IDs and species ploidy, then filter low-quality markers and samples.
+3. Run PCA to inspect population structure before setting up your association model.
+4. Run `GWASpoly` and review the Manhattan plot, QQ plot, and LD decay together.
 
 [Start the BIGapp workshop](../workshops/bigapp/index.qmd){.btn-bi-primary}
 
-### Route 2: Turn targeted read counts into analysis-ready genotypes
+### Route 2: Convert targeted MADC read counts to a clean VCF in R
 
-Suppose you received a processed MADC file from targeted sequencing and want a reproducible VCF workflow.
+Suppose you received a HapApp-processed MADC file from DArTag sequencing and want a repeatable R script that takes it to a filtered, genotype-called VCF.
 
-1. Confirm that the MADC has fixed allele IDs and that sample names match the project records.
-2. Use **BIGr** to recover biallelic read-count evidence, call genotypes with the correct ploidy, and evaluate the model diagnostics.
-3. Mask uncertain cells and filter markers and samples using evidence from the dataset.
-4. Continue in BIGr or load the genotype-called VCF into BIGapp for a supported graphical analysis.
+1. Check the MADC file with `check_madc_sanity()` in **BIGr** to verify fixed allele IDs, required columns, and marker formatting.
+2. Convert the MADC read counts to a biallelic read-count VCF with `madc2vcf_all()` (or `madc2vcf_targets()` for target SNPs only).
+3. Call diploid or polyploid dosages with **Updog**, inspect the model diagnostics, and export the genotype-called VCF with `updog2vcf()`.
+4. Filter low-depth calls, poor-fit loci, missingness, and MAF with `filterVCF()`, then continue in R or load the filtered VCF into **BIGapp**.
 
 [Understand MADC files](what-is-a-madc-file.qmd){.btn-bi-secondary}
-[Follow the MADC-to-VCF workflow](madc-to-vcf.qmd){.btn-bi-primary}
+[Convert MADC data to a genotype-called VCF](madc-to-vcf.qmd){.btn-bi-primary}
 
-### Route 3: Validate records before choosing crosses
+### Route 3: Clean pedigree records before planning crosses
 
-Suppose you have SNP genotypes, a recorded pedigree, a candidate-parent pool, and estimated breeding values.
+Suppose you have SNP genotypes, a recorded pedigree, candidate parents, and estimated breeding values, and you want to verify relationships before making crossing decisions.
 
-1. Use **Familia** for an interactive workflow or **BIGpopA** for a scripted workflow to clean the pedigree, evaluate Mendelian errors, and assign parentage where the data support it.
-2. Review unresolved samples and update records only when the evidence and breeding-program context justify the change.
-3. Prepare the candidate list, pedigree, required candidate metadata, and breeding values for **AlloMate**.
-4. Use AlloMate to evaluate kinship, trait weights, contribution constraints, and proposed matings.
-
-Pedigree validation and mate allocation answer different questions. Do not treat a plausible parentage assignment as a breeding value or a mating recommendation.
+1. Run **Familia** (interactive) or **BIGpopA** (scripted R) to clean the pedigree, check Mendelian errors, and assign missing parents from your candidate pool.
+2. Review flagged mismatches and update pedigree records where the genetic evidence and program records agree.
+3. Bring the updated pedigree, candidate list, and EBVs into **AlloMate** (locally or via its online interface).
+4. Evaluate kinship, set trait weights and contribution constraints, and generate your mating plan.
 
 [Understand validation and assignment](pedigree-validation-vs-parentage-assignment.qmd){.btn-bi-secondary}
 [Run the BIGpopA tutorial](bigpopa-pedigree-parentage.qmd){.btn-bi-primary}
 
-## Decisions the software cannot make for you
+## What the software cannot decide for you
 
-The software can calculate, summarize, and visualize the evidence you provide. It cannot determine whether the biological design answers the breeding question.
+These tools will run as long as the input files are formatted correctly, even when the experimental design does not support the conclusion you want. Before acting on a result, ask yourself a few questions:
 
-Before acting on a result, ask:
-
-- Does the sample set represent the population where the conclusion will be used?
-- Were ploidy, genotype encoding, and uncertainty handled correctly?
-- Are missingness, batch effects, and population structure changing the result?
-- Does the validation design represent the future candidates you intend to predict?
-- Are pedigree, reference-population, phenotype, and candidate IDs aligned across files?
-- Can the result be reproduced from recorded inputs, software versions, and settings?
-
-If the answer is uncertain, return to data checks or compare reasonable analysis choices before moving to the next tool.
+- Does the sample or training set actually represent the breeding population where you plan to apply the result?
+- Could batch effects, population structure, or uneven missingness be driving the pattern you see?
+- For genomic prediction, does your cross-validation split reflect how you will actually predict future selection candidates?
+- Do your ploidy model and dosage direction match how the downstream tool interprets genotypes?
+- Did you record the input files, package versions, and filter settings so you can reproduce the analysis next season?
 
 ## Continue learning
 
-- [Get started with genomic data in R](get-started-genomic-data-r.qmd) for a worked BIGr and VCF introduction.
-- [What is allele dosage?](what-is-allele-dosage.qmd) before interpreting diploid or polyploid genotype states.
-- [Choosing a missing-data threshold](choosing-missing-data-threshold.qmd) before copying a filtering rule from another dataset.
-- [SNP filtering in polyploids](snp-filtering-polyploids.qmd) for depth, dosage uncertainty, and suspected duplicated-locus checks.
-- [What does cross-validation accuracy mean?](cross-validation-accuracy.qmd) before using a genomic-prediction result for selection.
-- [Pedigree validation or parentage assignment?](pedigree-validation-vs-parentage-assignment.qmd) before interpreting a pedigree conflict or candidate-parent result.
-- [Validate pedigrees and assign parentage with BIGpopA](bigpopa-pedigree-parentage.qmd) for a worked R example.
-- [Estimate copy number in alfalfa with Qploidy2](https://breeding-insight.github.io/Qploidy2/Qploidy_alfalfa_tutorial.html) for a complete Qploidy2 example.
+- [Get started with genomic data in R](get-started-genomic-data-r.qmd) walks through loading, inspecting, plotting, and filtering a VCF with `BIGr`.
+- [What is allele dosage?](what-is-allele-dosage.qmd) explains diploid and polyploid dosage encoding and uncertainty.
+- [Choosing a missing-data threshold](choosing-missing-data-threshold.qmd) explains how to evaluate marker and sample missingness cutoffs.
+- [SNP filtering in polyploids](snp-filtering-polyploids.qmd) covers depth, caller diagnostics, and duplicated-locus checks.
+- [What does cross-validation accuracy mean?](cross-validation-accuracy.qmd) explains how to interpret genomic prediction accuracy and validation designs.
+- [Pedigree validation or parentage assignment?](pedigree-validation-vs-parentage-assignment.qmd) clarifies when to validate recorded parents versus search a candidate pool.
+- [Validate pedigrees and assign parentage with BIGpopA](bigpopa-pedigree-parentage.qmd) provides a worked R tutorial.
+- [Estimate copy number in alfalfa with Qploidy2](https://breeding-insight.github.io/Qploidy2/Qploidy_alfalfa_tutorial.html) walks through a full Qploidy2 analysis.
 
 ## Official software references
 

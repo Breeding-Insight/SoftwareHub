@@ -5,7 +5,7 @@ author:
   - "Cristiane H. Taniguti"
   - "Dongyan Zhao"
 date: 2025-06-18
-date-modified: 2026-07-13
+date-modified: 2026-12-22
 description: "Understand how DArT MADC files represent microhaplotype read counts and how BIGr turns those counts into variant data."
 categories:
   - Genotype Data
@@ -30,17 +30,17 @@ execute:
 ---
 
 ::: {.concept-definition}
-A **MADC file** is a comma-separated **Missing Allele Discovery Counts** report from DArT targeted sequencing. It records the read count for each observed microhaplotype in each sample; it does not contain genotype calls.
+A **MADC file** is a comma-separated **Missing Allele Discovery Counts** report from DArT targeted sequencing. It records the read count for each observed microhaplotype in each sample, without genotype calls.
 :::
 
-A microhaplotype is a short amplified genomic segment containing one or more tightly linked variants. Because the variants are observed together on the same sequencing read, a microhaplotype can represent more than two alleles at one targeted region. DArTag returns raw FASTQ reads and a semi-processed MADC report that summarizes this sequence-level evidence ([Zhao et al. 2026](https://doi.org/10.21203/rs.3.rs-9292361/v1)).
+A microhaplotype is a short amplified sequence tag that can carry one or more tightly linked variants on the same sequencing read. Because those variants are sequenced together on a single amplicon, one target region can have more than two alleles in a population. For DArTag panels, DArT delivers both raw FASTQ reads and a MADC report summarizing these microhaplotype read counts across samples ([Zhao et al. 2026](https://doi.org/10.21203/rs.3.rs-9292361/v1)).
 
 ## Where MADC fits
 
 ::: {.madc-workflow-figure}
 ```{mermaid}
 %%| fig-alt: "Targeted genotype sequencing produces a raw MADC file. HapApp assigns fixed allele IDs and resolves problematic microhaplotypes. The processed MADC can then be used for a kinship matrix or converted by BIGr into a read-count VCF, called with Updog, and written as a genotype-called VCF."
-%%| fig-cap: "MADC data move through preparation before relationship analysis or genotype calling."
+%%| fig-cap: "MADC data move through HapApp preparation before relationship analysis or genotype calling."
 %%{init: {"flowchart": {"rankSpacing": 32, "nodeSpacing": 60, "curve": "basis"}}}%%
 flowchart TB
   accTitle: MADC processing and genotype-calling workflow
@@ -68,25 +68,25 @@ flowchart TB
 ```
 :::
 
-The raw report can include duplicate, ambiguous, or poor-quality microhaplotypes. Breeding Insight processes it with HapApp before BIGr conversion so that allele identities remain stable across files and analyses. The standardized IDs support marker tracking and cross-project comparison rather than merely recording the order in which alleles appeared in one report.
+Raw MADC files from DArT can contain duplicate, ambiguous, or poor-quality microhaplotypes, and their allele suffixes are only numbered within a single sequencing report. Before converting to VCF or merging across batches, we process raw MADC files through HapApp so every microhaplotype gets a stable, standardized allele ID tied to the panel's microhaplotype database.
 
-## Read one MADC row
+## How a MADC table is laid out
 
-Every row describes one observed allele sequence. The first three columns identify that sequence; the remaining columns give its read count in each sample.
+Each row in a processed MADC file represents one observed microhaplotype sequence. The first three columns identify the allele, and every remaining column holds its read count in a sample.
 
 ::: {.table-responsive}
 | Column | Meaning |
 |---|---|
-| `AlleleID` | Marker ID, allele role, and fixed allele number, such as `chr1.1_000194324|Ref_0001` |
-| `CloneID` | Target-region identifier, commonly encoded as chromosome and position |
-| `AlleleSequence` | Amplicon or microhaplotype sequence observed for that allele |
-| Sample columns | Non-negative read counts for that allele in each named sample |
+| `AlleleID` | Marker ID, allele class, and fixed allele number (for example, `chr1.1_000194324|Ref_0001`) |
+| `CloneID` | Target locus identifier, typically formatted as `Chromosome_Position` |
+| `AlleleSequence` | Observed amplicon sequence for that microhaplotype |
+| Sample columns | Read counts for that microhaplotype in each sample |
 :::
 
-The following accessible excerpt is based on `example_MADC_FixedAlleleID.csv`, which is bundled with BIGr. Sequences are shortened only for display.
+Here is a short excerpt from `example_MADC_FixedAlleleID.csv`, which is bundled with `BIGr` (sequences shortened for display):
 
 ::: {.table-responsive}
-| `AlleleID` | `CloneID` | `AlleleSequence` excerpt | `Sample_1` | `Sample_2` |
+| `AlleleID` | `CloneID` | `AlleleSequence` | `Sample_1` | `Sample_2` |
 |---|---|---|---:|---:|
 | <code>chr1.1_000194324&#124;AltMatch_0001</code> | `chr1.1_000194324` | `CGAAATAA…GACAAC` | 0 | 139 |
 | <code>chr1.1_000194324&#124;Alt_0002</code> | `chr1.1_000194324` | `CGAAATAA…AAGTAA` | 44 | 1 |
@@ -94,75 +94,76 @@ The following accessible excerpt is based on `example_MADC_FixedAlleleID.csv`, w
 | <code>chr1.1_000309952&#124;AltMatch_0001</code> | `chr1.1_000309952` | `TGGTATTG…ATATTCA` | 43 | 82 |
 :::
 
-Rows that share a `CloneID` belong to the same targeted region. To obtain the total evidence at a variant, BIGr reconciles the sequences, their strand orientation, and the bases they carry at each polymorphic position.
+Rows sharing the same `CloneID` come from the same targeted amplicon. When converting to VCF, `BIGr` aligns the microhaplotypes within each `CloneID`, accounts for strand orientation, and sums the read counts supporting each base at every polymorphic position.
 
 ## Ref, Alt, Match, and Other alleles
 
-The MADC's four core classes are Ref, Alt, RefMatch, and AltMatch. The part of `AlleleID` after the vertical bar describes how a microhaplotype relates to the designed marker.
+The label after the `|` in `AlleleID` describes how that microhaplotype relates to the designed target polymorphism:
 
 ::: {.table-responsive}
-| Label | Interpretation |
+| Label | What it means |
 |---|---|
-| `Ref` | The designated reference microhaplotype at the target polymorphism |
-| `Alt` | The designated alternate microhaplotype at the target polymorphism |
-| `RefMatch` | A discovered microhaplotype that carries the target reference state but differs elsewhere in the amplicon |
-| `AltMatch` | A discovered microhaplotype that carries the target alternate state but differs elsewhere in the amplicon |
-| `Other` | An additional sequence label recognized by current BIGr outside the four core MADC classes; verify its provenance in the HapApp output and panel database |
+| `Ref` | The designed reference microhaplotype at the target site |
+| `Alt` | The designed alternate microhaplotype at the target site |
+| `RefMatch` | A discovered microhaplotype that carries the reference allele at the target site, but differs at one or more other positions in the amplicon |
+| `AltMatch` | A discovered microhaplotype that carries the alternate allele at the target site, but differs at one or more other positions in the amplicon |
+| `Other` | A discovered microhaplotype whose sequence at the target site differs from both the designed `Ref` and `Alt` alleles (for example, a third allele at the target position or a more diverged tag) |
 :::
 
-A **target allele** is defined at the polymorphism for which the probe was designed. An **off-target allele** arises from another polymorphic position discovered within the same amplified sequence. A Match or Other microhaplotype can therefore contribute read evidence at the target and can also reveal off-target SNPs.
+A **target SNP** is the polymorphism the probe was designed to capture. **Off-target SNPs** are additional polymorphisms discovered elsewhere inside the same amplified tag. Because `RefMatch`, `AltMatch`, and `Other` rows still come from the same amplicon, they carry read evidence for the target site as well as any off-target SNPs along the sequence.
 
-Current `madc2vcf_all()` behavior is more capable than the original MADC description:
+Depending on what you need downstream, `BIGr` provides three conversion functions:
 
-- `Other` alleles can be included in off-target discovery and filtered by sequence difference or indel status;
-- an `Other` allele carrying a third base at the target can make that target multiallelic;
-- multiallelic sites can be removed or evaluated with read-depth and sample-count thresholds; and
-- target indels are supported when the required marker information is supplied, although off-target sites from an indel-containing tag are not extracted.
+- `madc2vcf_targets()` extracts only the designed target SNPs.
+- `madc2vcf_all()` extracts both target and off-target SNPs by aligning microhaplotypes within each locus. By default, it also processes `Other` alleles while filtering out noisy ones (indels, high SNP counts, or tightly clustered SNPs), can keep or drop multiallelic SNPs, and supports target indels when you supply a marker-information file.
+- `madc2vcf_multi()` retains multiallelic microhaplotypes using the `polyRAD` pipeline.
 
-The [Updog conversion workflow](madc-to-vcf.qmd) deliberately removes multiallelic SNPs because its two count matrices represent one reference and one alternate allele.
+In the [Updog conversion workflow](madc-to-vcf.qmd), we use `madc2vcf_all()` with `rm_multiallelic_SNP = TRUE` because Updog takes biallelic reference-count and total-depth matrices.
 
 ## Why fixed allele IDs matter
 
-The suffixes in `Ref_0001`, `Alt_0002`, and Match labels are fixed identifiers assigned against a haplotype database. They prevent a sequence from changing identity merely because a different batch contains a different set or order of observed haplotypes.
+The numeric suffixes in `Ref_0001`, `Alt_0002`, and `AltMatch_0001` are fixed IDs assigned against a panel's microhaplotype database. Without fixed IDs, the same biological sequence can receive different labels in different sequencing batches whenever the set or order of observed haplotypes changes.
 
-BIGr requires fixed IDs for its MADC-to-VCF functions. A raw DArT report may use unfixed labels such as `|Ref` and `|Alt`, include seven placeholder rows, or contain ambiguous sequences. Renaming those labels by hand is not equivalent to HapApp processing. The standardized workflow cleans and filters sequences, matches previously cataloged alleles, assigns new IDs to qualifying novel alleles, writes those IDs back to the MADC, and updates the haplotype database when new alleles are found ([Zhao et al. 2026](https://doi.org/10.21203/rs.3.rs-9292361/v1)).
+A raw DArT MADC report typically uses unfixed labels (such as `|Ref` and `|Alt`), includes seven header filler rows at the top of the CSV, and may still contain adapters or IUPAC ambiguity codes. Do not rename those suffixes by hand. Running the report through HapApp cleans and filters the sequences, matches known alleles against the database, assigns standardized IDs to qualifying novel alleles, writes the fixed-ID MADC, and updates the haplotype FASTA database ([Zhao et al. 2026](https://doi.org/10.21203/rs.3.rs-9292361/v1)). Both `madc2vcf_all()` and `madc2vcf_multi()` require fixed allele IDs, and even when `madc2vcf_targets()` can run without them, starting from a HapApp-processed file keeps marker and allele definitions consistent across projects.
 
-::: {.callout-warning title="Do not send a raw MADC directly to dosage calling"}
-A raw MADC has neither stable allele identities nor called genotypes. Process it with HapApp, validate it with `check_madc_sanity()`, and convert its read evidence to a biallelic read-count VCF before using Updog.
+::: {.callout-warning title="Do not pass a raw MADC straight into dosage calling"}
+A raw MADC file has neither stable allele IDs nor called genotypes. Process it through HapApp, check it with `check_madc_sanity()`, and convert its read counts to a VCF before calling dosages with Updog.
 :::
 
-## The supporting files
+## Supporting files for VCF conversion
 
-MADC conversion may require files that supply information not safely inferable from the count table alone.
+Some information needed to write a genomic VCF is not stored inside the MADC count table itself:
 
 ::: {.table-responsive}
-| File | What BIGr uses it for |
+| File | What `BIGr` uses it for |
 |---|---|
-| `.botloci` | Lists tags designed from the bottom strand so BIGr can reverse-complement them and recover the correct genomic orientation |
-| Haplotype FASTA | Provides the panel's known allele sequences and can recover a missing Ref or Alt sequence |
-| Marker-information CSV | Supplies marker coordinates or authoritative REF/ALT details when `CloneID` is not in `Chromosome_Position` form; target indels additionally require the documented indel fields |
+| `.botloci` | Lists target loci designed on the bottom strand so `BIGr` reverse-complements those sequences and reports `REF` and `ALT` on the top strand |
+| Haplotype FASTA | Stores the panel's known allele sequences so `BIGr` can recover a missing `Ref_0001` or `Alt_0002` row that did not appear in the MADC |
+| Marker-information CSV (`markers_info`) | Supplies `Chr` and `Pos` when `CloneID` does not follow `Chr_Pos`, or supplies `Ref`, `Alt`, and `Indel_pos` when the panel includes target indels |
 :::
 
-Current BIGr writes conversion provenance and parameters into VCF metadata. It can also remap nonstandard marker IDs with a marker-information file. Consult the [current BIGr reference manual](https://cran.r-project.org/web/packages/BIGr/BIGr.pdf) for the columns required by the function and data type you use.
+`BIGr` records the package version and conversion parameters in the output VCF header. See the [BIGr reference manual](https://cran.r-project.org/web/packages/BIGr/BIGr.pdf) for the exact column names required by each function.
 
-Paralogous microhaplotypes require context. Curated databases may retain and flag them so that recurring sequences can be recognized in later projects, while a breeding analysis may remove likely paralogous markers before genotype calling. A very large number of microhaplotypes or extreme depth at one locus can indicate unintended amplification of duplicated genomic regions, but high allelic diversity alone is not proof of paralogy ([Zhao et al. 2026](https://doi.org/10.21203/rs.3.rs-9292361/v1)).
+Also keep an eye on paralogous loci. Microhaplotype databases often retain and flag suspected paralogs so recurring sequences can be recognized in future sequencing runs, whereas downstream breeding analyses usually remove them before genotype calling. Unusually high read depth or an unexpectedly large number of microhaplotypes at one locus are common warning signs of paralogous amplification, though high allelic diversity by itself can also occur at genuinely diverse polyploid loci ([Zhao et al. 2026](https://doi.org/10.21203/rs.3.rs-9292361/v1)).
 
-## MADC counts are not VCF genotypes
+## MADC counts vs. VCF genotypes
+
+It helps to keep the three stages of the data clearly separated:
 
 ::: {.table-responsive}
-| Data state | What the sample values mean | Genotypes present? |
+| Stage | What the sample values represent | Genotypes called? |
 |---|---|---|
-| Processed MADC | One read count per microhaplotype row | No |
-| Read-count VCF | Reference-allele depth, alternate-allele depth, and total depth at each biallelic variant | No |
-| Genotype-called VCF | Allele depths plus a model-based dosage/genotype and its uncertainty | Yes |
+| Processed MADC | Read count for each microhaplotype row | No |
+| Read-count VCF | Reference depth (`RA`), allelic depths (`AD`), and total depth (`DP`) at each SNP | No |
+| Genotype-called VCF | Read depths plus model-based genotypes (`GT`), dosages (`UD`), and posterior probabilities (`MPP`) | Yes |
 :::
 
-A read fraction is not itself an allele dosage. Allele bias, sequencing error, overdispersion, depth, and population information all affect how strongly the reads support a dosage class. See [What is allele dosage?](what-is-allele-dosage.qmd) before interpreting a called polyploid VCF.
+Remember that a raw read fraction is not the same thing as an allele dosage. Sequencing error, allele bias, overdispersion, and read depth all influence how confidently we can assign a dosage class, especially in polyploids. Read [What is allele dosage?](what-is-allele-dosage.qmd) before interpreting or filtering a called polyploid VCF.
 
-## Practical takeaway
+## Key takeaway
 
 ::: {.bi-callout}
-Treat MADC as **sequence-level count evidence**. Fixed allele IDs establish what each row represents; `.botloci`, FASTA, and marker information establish orientation and variant identity; a dosage caller turns the resulting biallelic counts into uncertain genotype calls.
+A MADC file gives you **microhaplotype read counts**, not genotypes. HapApp assigns stable allele IDs across batches, `.botloci` and supporting panel files establish strand orientation and variant coordinates in `BIGr`, and a dosage caller such as Updog turns the resulting biallelic read counts into genotype calls with posterior probabilities.
 :::
 
 ## Continue to the workflow
