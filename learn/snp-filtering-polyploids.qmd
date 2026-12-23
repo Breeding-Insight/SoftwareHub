@@ -2,7 +2,8 @@
 title: "SNP filtering in polyploids"
 author: "Alexander M. Sandercock"
 date: 2026-07-13
-description: "Build a polyploid-aware SNP filtering strategy that considers sequence evidence, dosage uncertainty, duplicated genomes, and downstream goals."
+date-modified: 2026-12-22
+description: "Build a polyploid-aware SNP filtering strategy that accounts for dosage uncertainty, allele bias, duplicated loci, and downstream analysis goals."
 categories:
   - Genotype Data
   - Data Quality
@@ -28,164 +29,114 @@ keywords:
 ---
 
 ::: {.concept-definition}
-Polyploid SNP filtering is not just diploid filtering with a different ploidy value. A useful strategy must account for **multiple dosage classes, genotype uncertainty, allele bias, duplicated genomic regions, and the assumptions of the downstream analysis**.
+Effective SNP filtering in polyploids accounts for **multiple heterozygous dosage classes, genotype uncertainty, allele bias, duplicated genomic regions, and the assumptions of the downstream analysis**, rather than reusing diploid cutoffs with a different ploidy number.
 :::
 
 ## Why polyploid filtering is harder
 
-At a biallelic tetraploid locus, five dosage states are possible rather than three diploid genotype states. As ploidy increases, neighboring expected allele fractions become closer together, so sequencing depth and model fit become increasingly important for distinguishing dosage classes.
+At a biallelic diploid locus, we only separate three genotype classes with expected allele fractions at 0, 0.50, and 1. At a biallelic autotetraploid locus, there are five dosage classes (0, 1, 2, 3, and 4) with expected allele fractions at 0, 0.25, 0.50, 0.75, and 1. As ploidy increases, adjacent dosage classes sit closer together, so shallow read depth or noisy allele ratios quickly cause heterozygous dosages to overlap.
 
-Polyploid genomes can also contain highly similar duplicated regions. Reads from paralogs or homoeologs may map to the same reference location, producing:
+Polyploid genomes also carry highly similar duplicated regions. When reads from paralogs or homoeologous subgenomes collapse onto the same locus, they create inflated read depths, distorted allele ratios, and apparent heterozygosity across nearly every sample. Those sites look polymorphic in a raw VCF, but they do not behave like a single Mendelian locus.
 
-- excess read depth;
-- apparent heterozygosity across nearly every sample;
-- distorted allele ratios;
-- poor segregation;
-- variants that look polymorphic but do not behave like a single Mendelian locus.
+## Filtering in layers
 
-## Think in layers
+Because different problems show up at different points in a pipeline, it helps to evaluate polyploid marker data in layers.
 
-A defensible workflow usually filters several kinds of evidence in sequence.
+### 1. Sequence and locus quality
 
-### 1. Sequence and locus evidence
+Before calling genotypes, we want to know whether a locus itself is clean. Depending on your genotyping platform, that means checking mapping and base quality, strand or alignment issues near indels, and locus-level depth and allele balance. For targeted-sequencing MADC data, `BIGr` provides `madc_summary()` and `madc_plot()` to inspect per-locus depth distributions, microhaplotype counts, and ploidy-aware allele balance before you move to dosage calling.
 
-Before trusting a genotype call, evaluate whether the site itself is credible.
-
-Depending on the platform and caller, relevant metrics can include:
-
-- mapping quality;
-- base quality;
-- strand or positional bias;
-- minimum and maximum depth;
-- local alignment problems near indels;
-- duplicate or invalid coordinates;
-- uniquely mappable sequence;
-- unexpectedly high depth consistent with collapsed repeats or duplicated loci.
-
-::: {.callout-warning title="High depth is not always high confidence"}
-In a duplicated genome, an extreme depth outlier can indicate that reads from several genomic copies are collapsing onto one reference position. A minimum-depth filter alone will not detect that problem.
+::: {.callout-warning title="Watch both ends of the read-depth distribution"}
+In polyploids, extreme high-depth outliers often indicate collapsed repeats or co-amplified paralogs rather than strong sequencing support. A minimum-depth cutoff alone will not catch those loci.
 :::
 
-### 2. Dosage-call quality
+### 2. Dosage-call diagnostics
 
-For sequencing-based dosage calls, inspect more than the final integer genotype.
+Once you call dosages with a polyploid-aware caller such as Updog (used in `BIGr` and `BIGapp`), look beyond the hard integer genotypes. Updog reports several diagnostics that flag bad loci and weak individual calls: allele bias (`bias`), overdispersion (`od`), estimated sequencing error (`seq`), expected proportion of misclassified individuals (`prop_mis`, stored as `PMC` in `BIGr` VCFs), and per-call maximum posterior probability (`maxpostprob`, stored as `MPP`).
 
-Useful signals include:
-
-- posterior probability of the selected dosage;
-- separation among dosage clusters;
-- estimated allele bias;
-- overdispersion;
-- sequencing-error parameters;
-- outlier flags;
-- overall model fit.
-
-A site with many confident hard calls can still be problematic if the fitted model requires extreme bias or produces implausible cluster structure.
+A marker can have seemingly confident hard calls and still be unreliable if Updog needed extreme allele bias or hit its upper error boundary to fit the clusters. Masking individual calls with low read depth (`DP`) or low `MPP` to missing is especially important because statistical callers can still output a prior-based genotype even when a sample has zero reads at a locus.
 
 ### 3. Sample and marker missingness
 
-Remove globally poor samples and unreliable markers in a deliberate order. Then re-calculate missingness because removing failed samples can rescue otherwise useful loci.
+Mask low-depth and low-posterior calls to missing before calculating missingness, otherwise unsupported calls inflate your apparent call rate. In `BIGr::filterVCF()`, call-level masking (`filter.DP` and `filter.MPP`) automatically runs before missingness, and marker missingness (`filter.SNP.miss`) runs before sample missingness (`filter.SAMPLE.miss`). If a dataset includes a handful of completely failed samples that drag down call rates across the whole panel, removing those failed samples first and then recalculating marker missingness can rescue useful loci.
 
 [Read: Choosing a missing-data threshold](choosing-missing-data-threshold.qmd)
 
-### 4. Frequency and informativeness
+### 4. Minor allele frequency (MAF)
 
-Minor-allele-frequency filters should match the analysis and sample size.
+In polyploids, MAF is calculated across all allele copies in the population ($P \times N$ copies for $N$ individuals at ploidy $P$). Set your MAF threshold to fit both the sample size and the downstream method. A rare allele carried in single-copy (simplex) state by a few individuals can cause unstable effect estimates in GWAS or be hard to separate from sequencing error at low depth, while still being informative in a large genomic prediction training set or a specific biparental family. Whatever threshold you choose, record it along with how many markers it removed.
 
-A rare allele may be:
+### 5. Segregation, ploidy, and copy-number behavior
 
-- biologically real but too sparse for a stable association test;
-- useful in a large genomic prediction population;
-- difficult to distinguish from error in shallow sequencing;
-- absent from one family but informative in another.
+When you have family or pedigree structure, checking segregation ratios can catch paralogs and genotyping errors that pass basic depth and quality filters. Keep in mind that expected segregation depends on ploidy, inheritance mode (polysomic vs. disomic), pairing behavior, double reduction, null alleles, and potential aneuploidy or copy-number variation. Do not apply a diploid Hardy-Weinberg equilibrium filter directly to a polyploid population. If you suspect mixed ploidy, aneuploidy, or large copy-number changes in your samples, check them with `Qploidy2` before interpreting dosage calls.
 
-Do not apply a MAF threshold simply because it is conventional. Record the value, the number of loci removed, and the reason the downstream method needs it.
+### 6. Matching filters to the downstream analysis
 
-### 5. Mendelian or segregation behavior, when appropriate
-
-Family information can reveal loci that do not behave as expected. However, the expected segregation pattern depends on:
-
-- ploidy;
-- inheritance mode;
-- pairing behavior;
-- population design;
-- double reduction;
-- null alleles;
-- aneuploidy or copy-number variation.
-
-A diploid Hardy–Weinberg or segregation filter should not be transferred blindly to a polyploid dataset.
-
-### 6. Analysis-specific filtering
-
-The final marker set should reflect the actual question.
+The same filtered VCF is not always ideal for every analysis:
 
 ::: {.concept-decision-grid}
 ::: {.concept-decision}
-#### PCA or population structure
+#### PCA and population structure
 
-Consider missingness, linkage disequilibrium, uneven marker density, and whether technical structure aligns with biological groups.
+High missingness and large blocks of tightly linked markers can distort principal components, and batch-level missingness can look like population structure. Light LD pruning and balanced marker coverage across chromosomes usually help.
 :::
 
 ::: {.concept-decision}
 #### GWAS
 
-Consider allele frequency, genotype uncertainty, population structure, marker redundancy, and whether the association model accepts dosage directly.
+Very rare alleles have low statistical power and can generate spurious associations, so MAF filtering (for example, 0.01 to 0.05 depending on population size) and clean dosage calls matter most. Use models such as `GWASpoly` (available in `BIGapp`) that handle polyploid dosages directly.
 :::
 
 ::: {.concept-decision}
 #### Genomic prediction
 
-Aggressive LD pruning is often not automatically desirable because genome-wide marker information is the signal used for prediction. Validate filtering choices by prediction scenario.
+Prediction models rely on genome-wide marker coverage to capture relatedness and small-effect loci, so heavy LD pruning or overly strict MAF cutoffs can hurt accuracy. Check how alternative filter thresholds affect cross-validation accuracy before locking in a marker set.
 :::
 
 ::: {.concept-decision}
 #### Linkage and QTL mapping
 
-Segregation behavior, parental dosage, family structure, and mapping-model assumptions become central.
+Parental dosages, family segregation ratios, and clean genotype calls carry the most weight. Markers that violate expected family segregation or show high error rates distort map distances and should be removed carefully.
 :::
 :::
 
 ## A practical order of operations
 
-A useful starting sequence is:
+For most polyploid genotyping datasets, a clean sequence of steps is:
 
-1. validate sample identity and gross sample quality;
-2. remove technically invalid or clearly unreliable sites;
-3. call dosage with a polyploid-aware model;
-4. filter low-confidence genotype calls or loci using caller diagnostics;
-5. re-calculate sample and marker missingness;
-6. evaluate depth extremes and duplicated-locus behavior;
-7. apply analysis-specific frequency, LD, or segregation filters;
-8. compare key outputs across reasonable alternative filter settings.
+1. Check sample identity, expected ploidy (for example with `Qploidy2`), and gross sample failures.
+2. Inspect locus-level depth extremes, allele balance, and signs of duplicated loci before calling genotypes.
+3. Call dosages with a polyploid-aware model such as Updog.
+4. Mask low-depth and low-posterior individual calls (`DP`, `MPP`) to missing, then remove loci with poor model fit (`bias`, `od`, `PMC`, excess heterozygosity, or depth outliers).
+5. Filter samples and markers by missingness, recalculating marker missingness if you drop failed samples early.
+6. Apply analysis-specific MAF, LD, or family-segregation filters.
+7. Compare marker counts and downstream results across a couple of reasonable threshold settings to make sure your conclusions are not driven by one cutoff.
 
-The exact order can change with the technology. For example, a targeted MADC workflow and low-depth GBS workflow do not generate the same evidence or failure modes.
+Exact steps vary by genotyping technology. Targeted panels like DArTag have much higher per-locus depth and different failure modes than low-depth GBS datasets.
 
-## What to report
+## What to document
+
+When sharing a filtered dataset or writing a manuscript methods section, record:
 
 ::: {.concept-checklist}
-- organism and modeled ploidy;
-- reference assembly and mapping strategy;
-- site-level sequence filters;
-- dosage caller and model;
-- genotype-confidence threshold;
-- sample and marker missingness rules;
-- depth limits;
-- allele-frequency rule;
-- LD pruning, if used;
-- family/segregation filters, if used;
-- marker counts after each major step.
+- species, modeled ploidy, and reference assembly (if used);
+- pre-calling locus or MADC quality checks;
+- dosage caller, population model, and call-level `DP`/`MPP` cutoffs;
+- locus-level caller diagnostics (`bias`, `od`, `PMC`) and depth limits;
+- sample and marker missingness cutoffs, MAF cutoff, and any LD or segregation filters;
+- how many samples and markers remained after each filtering step.
 :::
 
-## Practical takeaway
+## Key takeaway
 
 ::: {.bi-callout}
-Filter polyploid SNPs as a chain of evidence: **credible locus → credible dosage model → credible genotype calls → credible dataset → fit for the downstream analysis**. Avoid relying on one hard-call matrix and one universal threshold.
+Good polyploid filtering checks both the raw sequence evidence and the dosage-caller fit: screen out duplicated or low-quality loci, mask unsupported low-depth and low-posterior calls before measuring missingness, and tune your final MAF, missingness, and LD filters to the analysis you are actually running.
 :::
 
 ## Continue learning
 
 [What is allele dosage?](what-is-allele-dosage.qmd){.btn-bi-primary}
-[Process MADC genotype data](madc-to-vcf.qmd){.btn-bi-secondary}
+[Convert MADC data to a genotype-called VCF](madc-to-vcf.qmd){.btn-bi-secondary}
 
 ## Further reading
 

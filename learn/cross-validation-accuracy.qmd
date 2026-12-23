@@ -2,6 +2,7 @@
 title: "What does cross-validation accuracy mean?"
 author: "Alexander M. Sandercock"
 date: 2026-07-13
+date-modified: 2026-12-22
 description: "Interpret cross-validation results in genomic prediction without confusing predictive ability, selection accuracy, and the realism of the validation design."
 categories:
   - Genomic Prediction
@@ -78,8 +79,6 @@ Also remember:
 
 ## The validation design defines the question
 
-This is the most important point on the page.
-
 ::: {.concept-decision-grid}
 ::: {.concept-decision}
 #### Random k-fold
@@ -151,7 +150,7 @@ Paired folds are especially valuable because both models face the same training 
 ## Practical takeaway
 
 ::: {.bi-callout}
-A cross-validation number is not an intrinsic property of a genomic prediction model. Interpret it as: **performance under this exact prediction scenario, in this population, for this trait, using this response and this split design**.
+A cross-validation correlation only describes how well a model performs **under a specific prediction scenario, population, trait, response variable, and split design**.
 :::
 
 ## Continue learning

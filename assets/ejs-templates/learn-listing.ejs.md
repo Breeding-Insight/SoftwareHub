@@ -15,6 +15,51 @@ const externalItems = [
     keywords: ['alfalfa', 'CNV', 'DArTag', 'copy number', 'aneuploidy'],
     path: 'https://breeding-insight.github.io/Qploidy2/Qploidy_alfalfa_tutorial.html',
     external: true
+  },
+  {
+    title: 'Understanding CN reliability',
+    description: 'What Qploidy2’s CN reliability score means, how it builds on HMM posteriors, and what to expect in common scenarios.',
+    categories: ['Ploidy & Dosage', 'Data Quality'],
+    image: 'assets/learn/title-cards/tutorial-qploidy-reliability.svg',
+    'image-alt': 'Copy-number reliability score concept guide.',
+    order: 31,
+    'learning-type': 'Concept',
+    author: 'Breeding Insight',
+    software: ['Qploidy2'],
+    level: 'Intermediate',
+    keywords: ['Qploidy2', 'CN reliability', 'CNV', 'copy number', 'HMM', 'BAF', 'quality control'],
+    path: 'https://breeding-insight.github.io/Qploidy2/CN_reliability_tutorial.html',
+    external: true
+  },
+  {
+    title: 'Sex chromosomes in Qploidy2',
+    description: 'Infer sample sex and sex-chromosome copy number (XX, XY, XXY, XYY, X0) in Qploidy2 with a worked XY example.',
+    categories: ['Ploidy & Dosage', 'Genotype Data'],
+    image: 'assets/learn/title-cards/tutorial-qploidy-sex.svg',
+    'image-alt': 'Sex chromosomes and karyotype inference tutorial.',
+    order: 32,
+    'learning-type': 'Tutorial',
+    author: 'Breeding Insight',
+    software: ['Qploidy2'],
+    level: 'Intermediate',
+    keywords: ['Qploidy2', 'sex chromosomes', 'XY', 'karyotype', 'aneuploidy', 'copy number', 'CNV'],
+    path: 'https://breeding-insight.github.io/Qploidy2/Sex_chromosomes_tutorial.html',
+    external: true
+  },
+  {
+    title: 'Qploidy2 and nQuack integration',
+    description: 'Analyze the alfalfa population with nQuack’s EM-based BAF model selection using hmm_estimate_CN_nQuack().',
+    categories: ['Ploidy & Dosage', 'Genotype Data'],
+    image: 'assets/learn/title-cards/tutorial-qploidy-nquack.svg',
+    'image-alt': 'Qploidy2 and nQuack integration workflow.',
+    order: 33,
+    'learning-type': 'Workflow',
+    author: 'Breeding Insight',
+    software: ['Qploidy2'],
+    level: 'Intermediate',
+    keywords: ['Qploidy2', 'nQuack', 'BAF', 'EM', 'alfalfa', 'CNV', 'copy number', 'sequencing'],
+    path: 'https://breeding-insight.github.io/Qploidy2/Qploidy2_nQuack_tutorial.html',
+    external: true
   }
 ];
 

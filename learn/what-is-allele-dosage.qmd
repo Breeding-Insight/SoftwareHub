@@ -2,6 +2,7 @@
 title: "What is allele dosage?"
 author: "Alexander M. Sandercock"
 date: 2026-07-13
+date-modified: 2026-12-22
 description: "Understand what allele dosage represents in diploids and polyploids, how it differs from read fraction, and why dosage uncertainty matters."
 categories:
   - Genotype Data
@@ -54,7 +55,7 @@ A locus modeled at tetraploid ploidy has four chromosome copies contributing to 
 The intermediate heterozygous states are biologically distinct. Collapsing all of them into a single `AB` class discards information that can matter for linkage mapping, association analysis, genomic prediction, and other quantitative analyses.
 
 ::: {.callout-tip title="Dosage is allele-specific"}
-A dosage value has meaning only after the counted allele is defined. If `B` dosage is 1 in a tetraploid, then `A` dosage is 3. When exchanging data, document whether dosage counts the reference allele, alternate allele, or another explicitly named allele.
+A dosage value has meaning only after the counted allele is defined. If `B` dosage is 1 in a tetraploid, then `A` dosage is 3. For example, Updog's `UD` field in `BIGr` VCFs counts the reference allele, while standard VCF `GT` counts the alternate allele (`1`). When exchanging data, document whether dosage counts the reference allele, alternate allele, or another explicitly named allele.
 :::
 
 ## Dosage is not the same as read fraction
@@ -100,7 +101,7 @@ They can interact, but they are not interchangeable. For example, an aneuploid o
 
 A hard call such as `2` hides the fact that some calls are much more certain than others. Two samples can both be assigned dosage 2 while having very different read depth and posterior support.
 
-For sequencing-based genotyping, check whether the workflow retains or exposes quantities such as:
+For sequencing-based genotyping, check whether your VCF keeps fields such as:
 
 - posterior genotype probability;
 - genotype quality;
@@ -118,7 +119,7 @@ For a biallelic locus at ploidy $P$, code dosage consistently as an integer from
 
 ## Continue learning
 
-[Process MADC genotype data](madc-to-vcf.qmd){.btn-bi-primary}
+[Convert MADC data to a genotype-called VCF](madc-to-vcf.qmd){.btn-bi-primary}
 [Estimate ploidy and copy-number variation in alfalfa](https://breeding-insight.github.io/Qploidy2/Qploidy_alfalfa_tutorial.html){.btn-bi-secondary}
 
 ## Further reading

@@ -23,7 +23,7 @@ image-alt: "BIGr hexagonal logo."
 
 ::: {.software-header}
 ::: {}
-BIGr provides genomic and pedigree analysis functions designed for diploid and polyploid breeding programs. It also serves as a computational foundation for workflows exposed through BIGapp.
+BIGr provides core genomic data processing, quality control, and VCF utility functions for diploid and polyploid breeding programs. It also serves as the computational foundation for genotype workflows in BIGapp.
 
 {{< tool-tags >}}
 :::
@@ -50,4 +50,4 @@ library(BIGr)
 ## Related learning
 
 - [Get started with genomic data in R](../learn/get-started-genomic-data-r.qmd)
-- [Process MADC genotype data](../learn/madc-to-vcf.qmd)
+- [Convert MADC data to a genotype-called VCF](../learn/madc-to-vcf.qmd)
