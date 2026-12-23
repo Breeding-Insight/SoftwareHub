@@ -7,8 +7,8 @@ body-classes: software-hub-page hub-home-page
 listing:
   - id: featured-software
     contents:
-      - software/bigr.qmd
       - software/bigapp.qmd
+      - software/mats.qmd
       - software/qploidy2.qmd
     template: assets/ejs-templates/featured-software.ejs.md
     sort: false

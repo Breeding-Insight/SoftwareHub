@@ -48,3 +48,6 @@ remotes::install_github("Breeding-Insight/Qploidy2")
 ## Related learning
 
 - [Estimate copy number in alfalfa](https://breeding-insight.github.io/Qploidy2/Qploidy_alfalfa_tutorial.html)
+- [Understanding CN reliability](https://breeding-insight.github.io/Qploidy2/CN_reliability_tutorial.html)
+- [Sex chromosomes in Qploidy2](https://breeding-insight.github.io/Qploidy2/Sex_chromosomes_tutorial.html)
+- [Qploidy2 and nQuack integration](https://breeding-insight.github.io/Qploidy2/Qploidy2_nQuack_tutorial.html)
